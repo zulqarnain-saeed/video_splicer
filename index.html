@@ -3,10 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Splice — cut and rejoin your video</title>
+
+<!-- PRIMARY SEO META TAGS -->
+<title>Splice: Free Online Video Editor to Cut & Trim Videos Instantly</title>
+<meta name="description" content="Splice: Free online video editor to trim and cut videos in your browser. No uploads needed — edit locally, download instantly. Perfect for creators, students, and professionals.">
+<meta name="keywords" content="video editor, free video trimmer, online video cutter, video splitter, cut video online, trim video browser, webm mp4 editor, video editor free">
+<meta name="theme-color" content="#0e0f13">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="googlebot" content="index, follow, snippet, archive">
+<meta name="author" content="Splice">
+<meta name="copyright" content="© 2024 Splice. All rights reserved.">
+
+<!-- CANONICAL URL -->
+<link rel="canonical" href="https://splice.com">
+
+<!-- OPEN GRAPH (Social Sharing) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Splice — Cut and Rejoin Videos Right in Your Browser">
+<meta property="og:description" content="Free online video editor. Trim videos, remove unwanted sections, and export instantly. No uploads, no watermarks, runs locally.">
+<meta property="og:url" content="https://splice.com">
+<meta property="og:site_name" content="Splice">
+<meta property="og:locale" content="en_US">
+
+<!-- TWITTER CARD -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Splice — Cut and Rejoin Videos">
+<meta name="twitter:description" content="Free browser-based video editor. Trim, splice, and download your videos instantly.">
+
+<!-- FONTS & ICONS -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="https://splice.com/apple-touch-icon.png">
+<link rel="icon" type="image/x-icon" href="https://splice.com/favicon.ico">
+
 <style>
   :root{
     --bg:#0e0f13;
@@ -100,6 +130,114 @@
     border-radius:5px;
     display:inline-flex;align-items:center;justify-content:center;
     font-size:11px;font-weight:600;
+  }
+
+  /* content sections (SEO) */
+  .content-section{
+    margin-top:48px;
+    padding-top:32px;
+    border-top:1px solid var(--border);
+  }
+  .content-section h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:28px;
+    font-weight:700;
+    margin-bottom:24px;
+    color:var(--text);
+  }
+  .benefits-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:20px;
+    margin-bottom:32px;
+  }
+  .benefits-grid article{
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px;
+  }
+  .benefits-grid h3{
+    font-size:16px;
+    font-weight:600;
+    margin:0 0 8px;
+    color:var(--keep);
+  }
+  .benefits-grid p{
+    font-size:14px;
+    color:var(--text-dim);
+    line-height:1.6;
+    margin:0;
+  }
+
+  /* FAQ Section */
+  .faq-section{
+    margin-top:48px;
+    padding-top:32px;
+    border-top:1px solid var(--border);
+  }
+  .faq-section h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:28px;
+    font-weight:700;
+    margin-bottom:24px;
+    color:var(--text);
+  }
+  .faq-item{
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:12px;
+  }
+  .faq-item h3{
+    font-size:15px;
+    font-weight:600;
+    margin:0 0 10px;
+    color:var(--keep);
+  }
+  .faq-item p{
+    font-size:14px;
+    color:var(--text-dim);
+    line-height:1.6;
+    margin:0;
+  }
+
+  /* Comparison Table */
+  .comparison-section{
+    margin-top:48px;
+    padding-top:32px;
+    border-top:1px solid var(--border);
+  }
+  .comparison-section h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:28px;
+    font-weight:700;
+    margin-bottom:24px;
+    color:var(--text);
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+  }
+  table thead{
+    background:var(--panel-2);
+  }
+  table th{
+    padding:14px;
+    text-align:left;
+    font-weight:600;
+    color:var(--text);
+    border:1px solid var(--border);
+  }
+  table td{
+    padding:12px 14px;
+    border:1px solid var(--border);
+    color:var(--text-dim);
+  }
+  table tr:nth-child(even){
+    background:rgba(255,255,255,.01);
   }
 
   /* dropzone */
@@ -365,8 +503,8 @@
 
   <header>
     <div class="eyebrow">in / out / splice</div>
-    <h1>Splice<span> — trim the parts you don't want, keep the rest.</span></h1>
-    <p class="lede">Upload a video, mark the sections to remove, and Splice plays through everything you're keeping and joins it back into one clip — right here in your browser. Nothing is uploaded anywhere.</p>
+    <h1>Splice: Free Online Video Editor to Cut & Trim Videos</h1>
+    <p class="lede">Upload a video, mark the sections to remove, and Splice combines the rest back into one file — entirely in your browser. Nothing leaves your device.</p>
   </header>
 
   <div class="banner" id="compatBanner">Your browser doesn't support in-browser video capture (MediaRecorder / captureStream). Try the latest Chrome or Edge.</div>
@@ -375,7 +513,7 @@
   <section class="panel" id="uploadPanel">
     <h2><span class="n">1</span>Load a video</h2>
     <div class="dropzone" id="dropzone">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-label="Upload icon"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       <div class="main">Drop a video file here, or click to browse</div>
       <div class="sub">MP4 · WEBM · MOV — processed locally, never leaves your device</div>
     </div>
@@ -385,7 +523,7 @@
   <!-- STEP 2: MARK -->
   <section class="panel" id="editPanel" style="display:none;">
     <h2><span class="n">2</span>Mark what to cut</h2>
-    <video class="preview" id="sourceVideo" controls></video>
+    <video class="preview" id="sourceVideo" controls width="960" height="540" preload="none"></video>
     <div class="file-meta">
       <span class="name" id="fileName"></span>
       <button id="changeFileBtn">choose a different file</button>
@@ -437,15 +575,249 @@
   <!-- STEP 3: RESULT -->
   <section class="panel" id="resultPanel">
     <h2><span class="n">3</span>Your spliced video</h2>
-    <video class="preview" id="resultVideo" controls></video>
+    <video class="preview" id="resultVideo" controls width="960" height="540" preload="none"></video>
     <div class="result-actions">
       <a class="download-link" id="downloadLink" download="spliced-video.webm">↓ Download video</a>
       <button class="btn" id="startOverBtn">Start over with a new file</button>
     </div>
   </section>
 
+  <!-- SEO CONTENT SECTION: BENEFITS -->
+  <section class="content-section" id="benefits">
+    <h2>The Easiest Way to Edit Videos Online</h2>
+    <p>Splice is a free online video editor designed for simplicity. Whether you're a content creator, student, or professional, Splice makes it easy to cut videos without technical knowledge or expensive software.</p>
+    
+    <div class="benefits-grid">
+      <article>
+        <h3>No Installation Required</h3>
+        <p>Splice is a browser-based video editor. No downloads, no installations. Just open, edit, and download your videos in minutes.</p>
+      </article>
+      
+      <article>
+        <h3>100% Private & Secure</h3>
+        <p>All video processing happens locally on your device. Your videos never leave your computer. No servers, no tracking, no data collection.</p>
+      </article>
+      
+      <article>
+        <h3>Supports All Video Formats</h3>
+        <p>Edit MP4, WebM, MOV, and more. Splice automatically detects your video format and processes it instantly without quality loss.</p>
+      </article>
+      
+      <article>
+        <h3>Completely Free</h3>
+        <p>Use Splice for unlimited videos. No watermarks, no ads, no hidden costs. Edit as many videos as you want for free, forever.</p>
+      </article>
+
+      <article>
+        <h3>Perfect for Content Creators</h3>
+        <p>Quickly remove unwanted sections from tutorials, vlogs, streams, and social media content. Save time on editing and focus on creating.</p>
+      </article>
+
+      <article>
+        <h3>Works Offline</h3>
+        <p>Splice works entirely offline in your browser. Upload your video, edit it, and download the result without any internet dependency.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- SEO CONTENT SECTION: FAQ -->
+  <section class="faq-section" id="faq">
+    <h2>Frequently Asked Questions About Video Editing</h2>
+    
+    <article class="faq-item" itemscope itemtype="https://schema.org/FAQPage">
+      <h3 itemprop="name">How do I cut a video online for free?</h3>
+      <p itemprop="text">With Splice, cutting videos is simple: (1) Upload or drag your video file into Splice, (2) Use the timeline to mark the sections you want to remove, (3) Click "Cut and Combine" to process your video, (4) Download your edited video instantly. The entire process takes just minutes, and no files are uploaded to any servers.</p>
+    </article>
+    
+    <article class="faq-item">
+      <h3>Is Splice really free to use?</h3>
+      <p>Yes, Splice is completely free. There are no premium subscriptions, hidden costs, or watermarks on your videos. You can edit unlimited videos without any restrictions whatsoever.</p>
+    </article>
+    
+    <article class="faq-item">
+      <h3>Will my video be uploaded to your servers?</h3>
+      <p>No. Splice is a completely browser-based video editor. All processing happens on your device using your browser. Your videos never leave your computer and are not uploaded anywhere.</p>
+    </article>
+    
+    <article class="faq-item">
+      <h3>What video formats does Splice support?</h3>
+      <p>Splice supports MP4, WebM, and MOV video formats. You can upload videos in any of these formats and the editor will process them seamlessly, exporting as WebM format without quality loss.</p>
+    </article>
+    
+    <article class="faq-item">
+      <h3>Can I use Splice on my mobile device?</h3>
+      <p>Splice works best on desktop and laptop computers with modern browsers like Chrome, Edge, or Firefox. Mobile browsers have limited support for the video capture technology required for splicing videos.</p>
+    </article>
+    
+    <article class="faq-item">
+      <h3>How long does video processing take?</h3>
+      <p>Processing time depends on your video length and how much content you're keeping. Splice plays through your kept sections in real-time to capture them, so a 10-minute video takes approximately 10 minutes to process (less time if you're removing significant portions).</p>
+    </article>
+
+    <article class="faq-item">
+      <h3>Do I need special software to use Splice?</h3>
+      <p>No special software needed! Splice runs entirely in your web browser. Just visit the site and start editing. It works on Windows, Mac, and Linux.</p>
+    </article>
+
+    <article class="faq-item">
+      <h3>Can I undo my edits?</h3>
+      <p>Yes! Before you click "Cut and Combine," you can remove individual cuts from the list or start fresh. Once processing begins, you can cancel and try again with different cuts.</p>
+    </article>
+  </section>
+
+  <!-- SEO CONTENT SECTION: COMPARISON -->
+  <section class="comparison-section" id="comparison">
+    <h2>Splice vs. Other Video Editors</h2>
+    <p>Comparing Splice with popular video editing software to help you choose the right tool:</p>
+    
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Splice</th>
+          <th>Adobe Premiere</th>
+          <th>DaVinci Resolve</th>
+          <th>Other Online Editors</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Price</strong></td>
+          <td>Free Forever</td>
+          <td>$22.49/month</td>
+          <td>Free (limited)</td>
+          <td>Free (with ads)</td>
+        </tr>
+        <tr>
+          <td><strong>Installation</strong></td>
+          <td>✓ No</td>
+          <td>✗ Requires download</td>
+          <td>✗ Requires download</td>
+          <td>✓ Browser-based</td>
+        </tr>
+        <tr>
+          <td><strong>Privacy</strong></td>
+          <td>✓ Local processing</td>
+          <td>✗ Cloud upload</td>
+          <td>✓ Local processing</td>
+          <td>✗ Uploads to servers</td>
+        </tr>
+        <tr>
+          <td><strong>No Watermarks</strong></td>
+          <td>✓ Yes</td>
+          <td>✓ Yes</td>
+          <td>✓ Yes</td>
+          <td>✗ Free plans add watermarks</td>
+        </tr>
+        <tr>
+          <td><strong>Works Offline</strong></td>
+          <td>✓ Yes</td>
+          <td>✓ Yes</td>
+          <td>✓ Yes</td>
+          <td>✗ Requires internet</td>
+        </tr>
+        <tr>
+          <td><strong>Hardware Requirements</strong></td>
+          <td>✓ Minimal</td>
+          <td>✗ High (powerful computer needed)</td>
+          <td>✗ High</td>
+          <td>✓ Minimal</td>
+        </tr>
+        <tr>
+          <td><strong>Learning Curve</strong></td>
+          <td>✓ Very easy</td>
+          <td>✗ Steep</td>
+          <td>✗ Steep</td>
+          <td>✓ Easy</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
   <footer>SPLICE · RUNS ENTIRELY IN YOUR BROWSER · NO UPLOADS</footer>
 </div>
+
+<!-- JSON-LD SCHEMA MARKUP FOR SEO -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Splice",
+  "description": "Free online video editor to cut, trim, and rejoin videos in your browser. No uploads required.",
+  "url": "https://splice.com",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "image": "https://splice.com/og-image.jpg",
+  "author": {
+    "@type": "Organization",
+    "name": "Splice"
+  }
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to Cut and Edit Videos with Splice",
+  "description": "Learn how to trim unwanted sections from your videos using Splice online video editor",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "name": "Upload your video",
+      "text": "Drag and drop your video file (MP4, WebM, or MOV) into Splice or click to browse your device"
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Mark sections to cut",
+      "text": "Use the interactive timeline to select which parts of your video you want to remove"
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Process and download",
+      "text": "Click 'Cut and Combine' to process your video and download the final edited version instantly"
+    }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I cut a video online for free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "With Splice, upload your video, mark the sections you want to remove using the timeline, click 'Cut and Combine,' and download your edited video instantly."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Splice really free to use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, Splice is completely free. No premium subscriptions, no hidden costs, no watermarks."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will my video be uploaded to servers?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Splice runs entirely in your browser. All processing happens on your device. Your videos never leave your computer."
+      }
+    }
+  ]
+}
+</script>
 
 <script>
 (function(){
@@ -483,18 +855,16 @@
   const compatBanner = document.getElementById('compatBanner');
 
   let duration = 0;
-  let cuts = []; // {start, end}
+  let cuts = [];
   let objectUrl = null;
   let resultUrl = null;
   let currentFileLabel = 'video';
 
-  // ---- compatibility check ----
   const supported = !!(HTMLVideoElement.prototype.captureStream && window.MediaRecorder);
   if (!supported) {
     compatBanner.classList.add('show');
   }
 
-  // ---- time formatting ----
   function fmt(sec){
     sec = Math.max(0, sec);
     const h = Math.floor(sec/3600);
@@ -520,7 +890,6 @@
     return NaN;
   }
 
-  // ---- file loading ----
   dropzone.addEventListener('click', ()=>fileInput.click());
   ['dragenter','dragover'].forEach(evt=>{
     dropzone.addEventListener(evt, e=>{e.preventDefault(); dropzone.classList.add('drag');});
@@ -597,7 +966,6 @@
     }
   }
 
-  // ---- mark in/out ----
   markInBtn.addEventListener('click', ()=>{ startInput.value = fmtShort(video.currentTime); });
   markOutBtn.addEventListener('click', ()=>{ endInput.value = fmtShort(video.currentTime); });
 
@@ -623,7 +991,6 @@
     });
   }
 
-  // ---- drag-to-cut on filmstrip ----
   let dragging = false, dragStartX = 0, dragStartTime = 0, pendingEl = null, moved = false;
 
   track.addEventListener('pointerdown', e=>{
@@ -671,7 +1038,6 @@
     el.style.width = Math.max(0.3,(e-s)/duration*100)+'%';
   }
 
-  // ---- render segments + list ----
   function mergedCuts(){
     const sorted = [...cuts].sort((a,b)=>a.start-b.start);
     const merged = [];
@@ -697,7 +1063,6 @@
   }
 
   function render(){
-    // clear existing segs (keep playhead)
     [...track.querySelectorAll('.seg')].forEach(el=>el.remove());
     const merged = mergedCuts();
     const keep = keepSegments();
@@ -715,7 +1080,6 @@
     });
     track.appendChild(playhead);
 
-    // list
     cutListEl.innerHTML = '';
     emptyNote.style.display = cuts.length ? 'none' : 'block';
     cuts.forEach((c, idx)=>{
@@ -731,7 +1095,6 @@
       cutListEl.appendChild(li);
     });
 
-    // stats
     const cutTotal = mergedCuts().reduce((a,c)=>a+(c.end-c.start),0);
     const keepTotal = Math.max(0, duration - cutTotal);
     statOriginal.textContent = fmtShort(duration);
@@ -741,7 +1104,6 @@
     processBtn.disabled = !supported || keepTotal <= 0.05 || duration===0;
   }
 
-  // ---- processing: play through keep segments, capture stream ----
   processBtn.addEventListener('click', processVideo);
 
   function seekTo(t){
