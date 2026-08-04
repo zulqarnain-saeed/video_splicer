@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Splice — cut and rejoin your video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e0f13;
+    --panel:#191b22;
+    --panel-2:#21232c;
+    --border:#2c2f3a;
+    --text:#eceae4;
+    --text-dim:#8b8d9b;
+    --cut:#ff4b3e;
+    --cut-dim:#5a231f;
+    --keep:#37d6b8;
+    --keep-dim:#173733;
+    --leader:#f5c242;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #1a1d26 0%, transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, #171a24 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:32px 20px 80px;
+  }
+  .wrap{max-width:960px;margin:0 auto;}
+
+  /* header */
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--keep);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:7px;height:7px;border-radius:50%;
+    background:var(--cut);
+    box-shadow:0 0 0 3px var(--cut-dim);
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(28px,4.5vw,42px);
+    line-height:1.05;
+    margin:0 0 10px;
+    letter-spacing:-.01em;
+  }
+  h1 span{color:var(--text-dim);font-weight:500;}
+  p.lede{
+    color:var(--text-dim);
+    font-size:15px;
+    line-height:1.6;
+    max-width:56ch;
+    margin:0;
+  }
+
+  /* panel base */
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:22px;
+  }
+  .panel + .panel{margin-top:18px;}
+  .panel h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:14px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--text-dim);
+    margin:0 0 16px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .panel h2 .n{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--bg);
+    background:var(--keep);
+    width:20px;height:20px;
+    border-radius:5px;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:600;
+  }
+
+  /* dropzone */
+  .dropzone{
+    border:1.5px dashed var(--border);
+    border-radius:var(--radius);
+    padding:44px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .dropzone:hover, .dropzone.drag{
+    border-color:var(--keep);
+    background:rgba(55,214,184,.04);
+  }
+  .dropzone .icon{
+    width:40px;height:40px;margin:0 auto 14px;
+    color:var(--keep);
+  }
+  .dropzone .main{font-size:15px;font-weight:500;margin-bottom:4px;}
+  .dropzone .sub{font-size:13px;color:var(--text-dim);font-family:'JetBrains Mono', monospace;}
+  input[type=file]{display:none;}
+
+  /* video preview */
+  .preview{
+    width:100%;
+    border-radius:8px;
+    background:#000;
+    display:block;
+    max-height:420px;
+  }
+  .file-meta{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;color:var(--text-dim);
+    margin-top:10px;
+  }
+  .file-meta .name{color:var(--text);}
+  .file-meta button{
+    background:none;border:none;color:var(--text-dim);
+    font-family:inherit;font-size:12px;cursor:pointer;
+    text-decoration:underline;text-underline-offset:2px;
+  }
+  .file-meta button:hover{color:var(--cut);}
+
+  /* mark controls */
+  .mark-row{
+    display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:flex-end;
+  }
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--text-dim);
+  }
+  .field input{
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:7px;
+    color:var(--text);
+    font-family:'JetBrains Mono', monospace;
+    font-size:14px;
+    padding:9px 11px;
+    width:110px;
+  }
+  .field input:focus{outline:none;border-color:var(--keep);}
+
+  button{cursor:pointer;font-family:'Inter',sans-serif;}
+  .btn{
+    border:1px solid var(--border);
+    background:var(--panel-2);
+    color:var(--text);
+    border-radius:7px;
+    padding:9px 16px;
+    font-size:13px;
+    font-weight:500;
+    transition:border-color .15s, background .15s, color .15s, opacity .15s;
+    white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--text-dim);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .btn.mark{color:var(--leader);border-color:#4a3f22;}
+  .btn.mark:hover{border-color:var(--leader);}
+  .btn.cut{background:var(--cut);border-color:var(--cut);color:#1a0a08;font-weight:600;}
+  .btn.cut:hover{background:#ff6357;}
+  .btn.ghost{background:transparent;color:var(--text-dim);border-color:transparent;padding:9px 6px;}
+  .btn.ghost:hover{color:var(--cut);}
+  .btn.primary{
+    background:var(--keep);border-color:var(--keep);
+    color:#052b25;font-weight:700;font-size:14px;
+    padding:13px 22px;
+  }
+  .btn.primary:hover{background:#4fe3c6;}
+  .btn.primary:disabled{background:var(--panel-2);color:var(--text-dim);border-color:var(--border);}
+
+  /* timeline / filmstrip */
+  .filmstrip{
+    position:relative;
+    border-radius:8px;
+    overflow:hidden;
+    background:repeating-linear-gradient(90deg,#050506,#050506 6px, #111319 6px, #111319 12px);
+    border:1px solid var(--border);
+    margin-top:18px;
+    user-select:none;
+  }
+  .sprockets{
+    display:flex;justify-content:space-between;
+    padding:5px 8px;
+  }
+  .sprockets span{
+    width:6px;height:6px;border-radius:1px;
+    background:#3a3d4a;
+  }
+  .track{
+    position:relative;
+    height:78px;
+    margin:2px 0;
+    cursor:pointer;
+    background:linear-gradient(180deg, #14161c, #101219);
+  }
+  .seg{
+    position:absolute;top:6px;bottom:6px;
+    border-radius:4px;
+  }
+  .seg.keep{
+    background:linear-gradient(180deg, rgba(55,214,184,.28), rgba(55,214,184,.14));
+    border:1px solid rgba(55,214,184,.55);
+  }
+  .seg.cut{
+    background:repeating-linear-gradient(45deg, var(--cut-dim), var(--cut-dim) 5px, #2a1210 5px, #2a1210 10px);
+    border:1px solid rgba(255,75,62,.6);
+  }
+  .seg.pending{
+    background:rgba(245,194,66,.18);
+    border:1px dashed var(--leader);
+  }
+  .playhead{
+    position:absolute;top:0;bottom:0;width:2px;
+    background:var(--leader);
+    box-shadow:0 0 8px var(--leader);
+    pointer-events:none;
+  }
+  .playhead::before{
+    content:"";
+    position:absolute;top:-4px;left:-4px;
+    width:10px;height:10px;
+    background:var(--leader);
+    clip-path:polygon(50% 100%, 0 0, 100% 0);
+  }
+  .ruler{
+    display:flex;justify-content:space-between;
+    padding:6px 4px 2px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;color:var(--text-dim);
+  }
+
+  /* cut list */
+  .cutlist{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;}
+  .cutlist li{
+    display:flex;align-items:center;gap:10px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:7px;
+    padding:9px 12px;
+  }
+  .cutlist .tag{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--cut);flex-shrink:0;
+  }
+  .cutlist .range{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+  }
+  .cutlist .dur{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;color:var(--text-dim);
+    margin-left:auto;
+  }
+  .empty-note{
+    color:var(--text-dim);font-size:13px;font-style:italic;padding:6px 2px;
+  }
+
+  /* summary */
+  .summary{
+    display:flex;gap:24px;flex-wrap:wrap;
+    margin-top:18px;
+    padding-top:16px;
+    border-top:1px solid var(--border);
+  }
+  .stat .k{font-family:'JetBrains Mono', monospace;font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;}
+  .stat .v{font-family:'Space Grotesk', sans-serif;font-size:20px;font-weight:600;margin-top:2px;}
+  .stat .v.keep-c{color:var(--keep);}
+  .stat .v.cut-c{color:var(--cut);}
+
+  .process-row{margin-top:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .warn{
+    font-size:12px;color:var(--text-dim);
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  /* progress */
+  .progress-wrap{margin-top:16px;display:none;}
+  .progress-wrap.active{display:block;}
+  .progress-label{
+    display:flex;justify-content:space-between;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;color:var(--text-dim);
+    margin-bottom:8px;
+  }
+  .bar{
+    height:8px;border-radius:5px;background:var(--panel-2);
+    border:1px solid var(--border);
+    overflow:hidden;
+  }
+  .bar .fill{
+    height:100%;width:0%;
+    background:linear-gradient(90deg, var(--keep), var(--leader));
+    transition:width .15s linear;
+  }
+
+  /* result */
+  #resultPanel{display:none;}
+  #resultPanel.active{display:block;}
+  .result-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+  a.download-link{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--keep);color:#052b25;
+    font-weight:700;font-size:14px;
+    padding:12px 20px;border-radius:7px;
+    text-decoration:none;
+  }
+  a.download-link:hover{background:#4fe3c6;}
+
+  .banner{
+    display:none;
+    background:var(--cut-dim);
+    border:1px solid var(--cut);
+    color:#ffd8d4;
+    font-size:13px;
+    padding:12px 16px;
+    border-radius:8px;
+    margin-bottom:18px;
+    font-family:'JetBrains Mono', monospace;
+  }
+  .banner.show{display:block;}
+
+  footer{
+    text-align:center;
+    color:var(--text-dim);
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    margin-top:40px;
+    letter-spacing:.04em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">in / out / splice</div>
+    <h1>Splice<span> — trim the parts you don't want, keep the rest.</span></h1>
+    <p class="lede">Upload a video, mark the sections to remove, and Splice plays through everything you're keeping and joins it back into one clip — right here in your browser. Nothing is uploaded anywhere.</p>
+  </header>
+
+  <div class="banner" id="compatBanner">Your browser doesn't support in-browser video capture (MediaRecorder / captureStream). Try the latest Chrome or Edge.</div>
+
+  <!-- STEP 1: UPLOAD -->
+  <section class="panel" id="uploadPanel">
+    <h2><span class="n">1</span>Load a video</h2>
+    <div class="dropzone" id="dropzone">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <div class="main">Drop a video file here, or click to browse</div>
+      <div class="sub">MP4 · WEBM · MOV — processed locally, never leaves your device</div>
+    </div>
+    <input type="file" id="fileInput" accept="video/*">
+  </section>
+
+  <!-- STEP 2: MARK -->
+  <section class="panel" id="editPanel" style="display:none;">
+    <h2><span class="n">2</span>Mark what to cut</h2>
+    <video class="preview" id="sourceVideo" controls></video>
+    <div class="file-meta">
+      <span class="name" id="fileName"></span>
+      <button id="changeFileBtn">choose a different file</button>
+    </div>
+
+    <div class="mark-row">
+      <button class="btn mark" id="markInBtn">Mark in ▸</button>
+      <div class="field">
+        <label>Start</label>
+        <input type="text" id="startInput" placeholder="0:00">
+      </div>
+      <div class="field">
+        <label>End</label>
+        <input type="text" id="endInput" placeholder="0:05">
+      </div>
+      <button class="btn mark" id="markOutBtn">◂ Mark out</button>
+      <button class="btn cut" id="addCutBtn">Add cut</button>
+    </div>
+
+    <div class="filmstrip">
+      <div class="sprockets" id="sprocketsTop"></div>
+      <div class="track" id="track">
+        <div class="playhead" id="playhead" style="left:0%"></div>
+      </div>
+      <div class="sprockets" id="sprocketsBottom"></div>
+      <div class="ruler" id="ruler"></div>
+    </div>
+
+    <ul class="cutlist" id="cutList"></ul>
+    <p class="empty-note" id="emptyNote">No cuts yet — mark a section above and click "Add cut", or drag directly on the filmstrip.</p>
+
+    <div class="summary">
+      <div class="stat"><div class="k">Original</div><div class="v" id="statOriginal">0:00</div></div>
+      <div class="stat"><div class="k">Removing</div><div class="v cut-c" id="statCut">0:00</div></div>
+      <div class="stat"><div class="k">Final length</div><div class="v keep-c" id="statKeep">0:00</div></div>
+    </div>
+
+    <div class="process-row">
+      <button class="btn primary" id="processBtn" disabled>Cut and combine</button>
+      <span class="warn" id="processWarn">This plays through your kept clips in real time to capture them, so it takes about as long as the final video.</span>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-label"><span id="progressText">Splicing segment 1 of 1…</span><span id="progressPct">0%</span></div>
+      <div class="bar"><div class="fill" id="progressFill"></div></div>
+    </div>
+  </section>
+
+  <!-- STEP 3: RESULT -->
+  <section class="panel" id="resultPanel">
+    <h2><span class="n">3</span>Your spliced video</h2>
+    <video class="preview" id="resultVideo" controls></video>
+    <div class="result-actions">
+      <a class="download-link" id="downloadLink" download="spliced-video.webm">↓ Download video</a>
+      <button class="btn" id="startOverBtn">Start over with a new file</button>
+    </div>
+  </section>
+
+  <footer>SPLICE · RUNS ENTIRELY IN YOUR BROWSER · NO UPLOADS</footer>
+</div>
+
+<script>
+(function(){
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const uploadPanel = document.getElementById('uploadPanel');
+  const editPanel = document.getElementById('editPanel');
+  const resultPanel = document.getElementById('resultPanel');
+  const video = document.getElementById('sourceVideo');
+  const fileNameEl = document.getElementById('fileName');
+  const changeFileBtn = document.getElementById('changeFileBtn');
+  const startInput = document.getElementById('startInput');
+  const endInput = document.getElementById('endInput');
+  const markInBtn = document.getElementById('markInBtn');
+  const markOutBtn = document.getElementById('markOutBtn');
+  const addCutBtn = document.getElementById('addCutBtn');
+  const track = document.getElementById('track');
+  const playhead = document.getElementById('playhead');
+  const sprocketsTop = document.getElementById('sprocketsTop');
+  const sprocketsBottom = document.getElementById('sprocketsBottom');
+  const ruler = document.getElementById('ruler');
+  const cutListEl = document.getElementById('cutList');
+  const emptyNote = document.getElementById('emptyNote');
+  const statOriginal = document.getElementById('statOriginal');
+  const statCut = document.getElementById('statCut');
+  const statKeep = document.getElementById('statKeep');
+  const processBtn = document.getElementById('processBtn');
+  const progressWrap = document.getElementById('progressWrap');
+  const progressText = document.getElementById('progressText');
+  const progressPct = document.getElementById('progressPct');
+  const progressFill = document.getElementById('progressFill');
+  const resultVideo = document.getElementById('resultVideo');
+  const downloadLink = document.getElementById('downloadLink');
+  const startOverBtn = document.getElementById('startOverBtn');
+  const compatBanner = document.getElementById('compatBanner');
+
+  let duration = 0;
+  let cuts = []; // {start, end}
+  let objectUrl = null;
+  let resultUrl = null;
+  let currentFileLabel = 'video';
+
+  // ---- compatibility check ----
+  const supported = !!(HTMLVideoElement.prototype.captureStream && window.MediaRecorder);
+  if (!supported) {
+    compatBanner.classList.add('show');
+  }
+
+  // ---- time formatting ----
+  function fmt(sec){
+    sec = Math.max(0, sec);
+    const h = Math.floor(sec/3600);
+    const m = Math.floor((sec%3600)/60);
+    const s = sec%60;
+    const sStr = s.toFixed(2).padStart(5,'0');
+    if(h>0) return h+':'+String(m).padStart(2,'0')+':'+sStr;
+    return m+':'+sStr;
+  }
+  function fmtShort(sec){
+    sec = Math.max(0, Math.round(sec));
+    const m = Math.floor(sec/60), s = sec%60;
+    return m+':'+String(s).padStart(2,'0');
+  }
+  function parseTime(str){
+    if(str==null) return NaN;
+    str = str.trim();
+    if(str==='') return NaN;
+    const parts = str.split(':').map(p=>p.trim());
+    if(parts.length===1) return parseFloat(parts[0]);
+    if(parts.length===2) return parseFloat(parts[0])*60 + parseFloat(parts[1]);
+    if(parts.length===3) return parseFloat(parts[0])*3600 + parseFloat(parts[1])*60 + parseFloat(parts[2]);
+    return NaN;
+  }
+
+  // ---- file loading ----
+  dropzone.addEventListener('click', ()=>fileInput.click());
+  ['dragenter','dragover'].forEach(evt=>{
+    dropzone.addEventListener(evt, e=>{e.preventDefault(); dropzone.classList.add('drag');});
+  });
+  ['dragleave','drop'].forEach(evt=>{
+    dropzone.addEventListener(evt, e=>{e.preventDefault(); dropzone.classList.remove('drag');});
+  });
+  dropzone.addEventListener('drop', e=>{
+    const f = e.dataTransfer.files[0];
+    if(f) loadFile(f);
+  });
+  fileInput.addEventListener('change', e=>{
+    const f = e.target.files[0];
+    if(f) loadFile(f);
+  });
+  changeFileBtn.addEventListener('click', resetAll);
+  startOverBtn.addEventListener('click', resetAll);
+
+  function loadFile(file){
+    if(objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = URL.createObjectURL(file);
+    currentFileLabel = file.name.replace(/\.[^.]+$/, '') || 'video';
+    video.src = objectUrl;
+    fileNameEl.textContent = file.name;
+    cuts = [];
+    uploadPanel.style.display = 'none';
+    editPanel.style.display = 'block';
+    resultPanel.classList.remove('active');
+  }
+
+  function resetAll(){
+    if(objectUrl) URL.revokeObjectURL(objectUrl);
+    if(resultUrl) URL.revokeObjectURL(resultUrl);
+    objectUrl = null; resultUrl = null;
+    video.src = '';
+    fileInput.value = '';
+    cuts = [];
+    uploadPanel.style.display = 'block';
+    editPanel.style.display = 'none';
+    resultPanel.classList.remove('active');
+  }
+
+  video.addEventListener('loadedmetadata', ()=>{
+    duration = video.duration;
+    startInput.value = '0:00';
+    endInput.value = fmtShort(Math.min(5,duration));
+    buildRuler();
+    buildSprockets();
+    render();
+  });
+  video.addEventListener('timeupdate', updatePlayhead);
+
+  function updatePlayhead(){
+    if(!duration) return;
+    const pct = (video.currentTime/duration)*100;
+    playhead.style.left = pct+'%';
+  }
+
+  function buildSprockets(){
+    const n = 40;
+    [sprocketsTop, sprocketsBottom].forEach(el=>{
+      el.innerHTML = '';
+      for(let i=0;i<n;i++){ const s=document.createElement('span'); el.appendChild(s); }
+    });
+  }
+  function buildRuler(){
+    ruler.innerHTML = '';
+    const marks = 6;
+    for(let i=0;i<=marks;i++){
+      const t = (duration/marks)*i;
+      const s = document.createElement('span');
+      s.textContent = fmtShort(t);
+      ruler.appendChild(s);
+    }
+  }
+
+  // ---- mark in/out ----
+  markInBtn.addEventListener('click', ()=>{ startInput.value = fmtShort(video.currentTime); });
+  markOutBtn.addEventListener('click', ()=>{ endInput.value = fmtShort(video.currentTime); });
+
+  addCutBtn.addEventListener('click', ()=>{
+    const s = parseTime(startInput.value);
+    const e = parseTime(endInput.value);
+    tryAddCut(s,e);
+  });
+
+  function tryAddCut(s,e){
+    if(isNaN(s) || isNaN(e)){ flashInvalid(); return; }
+    if(e<=s){ flashInvalid(); return; }
+    s = Math.max(0, s); e = Math.min(duration, e);
+    if(e<=s) return;
+    cuts.push({start:s, end:e});
+    cuts.sort((a,b)=>a.start-b.start);
+    render();
+  }
+  function flashInvalid(){
+    [startInput,endInput].forEach(inp=>{
+      inp.style.borderColor = 'var(--cut)';
+      setTimeout(()=>{ inp.style.borderColor=''; }, 500);
+    });
+  }
+
+  // ---- drag-to-cut on filmstrip ----
+  let dragging = false, dragStartX = 0, dragStartTime = 0, pendingEl = null, moved = false;
+
+  track.addEventListener('pointerdown', e=>{
+    if(!duration) return;
+    dragging = true; moved = false;
+    dragStartX = e.clientX;
+    dragStartTime = xToTime(e.clientX);
+    track.setPointerCapture(e.pointerId);
+  });
+  track.addEventListener('pointermove', e=>{
+    if(!dragging) return;
+    if(Math.abs(e.clientX-dragStartX) > 4) moved = true;
+    if(!moved) return;
+    const t2 = xToTime(e.clientX);
+    const s = Math.min(dragStartTime, t2), en = Math.max(dragStartTime, t2);
+    if(!pendingEl){
+      pendingEl = document.createElement('div');
+      pendingEl.className = 'seg pending';
+      track.appendChild(pendingEl);
+    }
+    positionSeg(pendingEl, s, en);
+  });
+  track.addEventListener('pointerup', e=>{
+    if(!dragging) return;
+    dragging = false;
+    if(moved){
+      const t2 = xToTime(e.clientX);
+      const s = Math.min(dragStartTime, t2), en = Math.max(dragStartTime, t2);
+      startInput.value = fmtShort(s);
+      endInput.value = fmtShort(en);
+      if(pendingEl){ pendingEl.remove(); pendingEl = null; }
+      if(en-s > 0.15) tryAddCut(s,en);
+    } else {
+      video.currentTime = dragStartTime;
+    }
+  });
+
+  function xToTime(clientX){
+    const rect = track.getBoundingClientRect();
+    const pct = Math.min(1, Math.max(0, (clientX-rect.left)/rect.width));
+    return pct*duration;
+  }
+  function positionSeg(el, s, e){
+    el.style.left = (s/duration*100)+'%';
+    el.style.width = Math.max(0.3,(e-s)/duration*100)+'%';
+  }
+
+  // ---- render segments + list ----
+  function mergedCuts(){
+    const sorted = [...cuts].sort((a,b)=>a.start-b.start);
+    const merged = [];
+    for(const c of sorted){
+      if(merged.length && c.start <= merged[merged.length-1].end){
+        merged[merged.length-1].end = Math.max(merged[merged.length-1].end, c.end);
+      } else {
+        merged.push({start:c.start, end:c.end});
+      }
+    }
+    return merged;
+  }
+  function keepSegments(){
+    const m = mergedCuts();
+    const keep = [];
+    let cursor = 0;
+    for(const c of m){
+      if(c.start > cursor) keep.push({start:cursor, end:c.start});
+      cursor = Math.max(cursor, c.end);
+    }
+    if(cursor < duration) keep.push({start:cursor, end:duration});
+    return keep.filter(k=>k.end-k.start > 0.01);
+  }
+
+  function render(){
+    // clear existing segs (keep playhead)
+    [...track.querySelectorAll('.seg')].forEach(el=>el.remove());
+    const merged = mergedCuts();
+    const keep = keepSegments();
+    keep.forEach(k=>{
+      const el = document.createElement('div');
+      el.className = 'seg keep';
+      positionSeg(el, k.start, k.end);
+      track.appendChild(el);
+    });
+    merged.forEach(c=>{
+      const el = document.createElement('div');
+      el.className = 'seg cut';
+      positionSeg(el, c.start, c.end);
+      track.appendChild(el);
+    });
+    track.appendChild(playhead);
+
+    // list
+    cutListEl.innerHTML = '';
+    emptyNote.style.display = cuts.length ? 'none' : 'block';
+    cuts.forEach((c, idx)=>{
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="tag"></span>' +
+        '<span class="range">'+fmt(c.start)+' → '+fmt(c.end)+'</span>' +
+        '<span class="dur">'+fmtShort(c.end-c.start)+'</span>';
+      const rm = document.createElement('button');
+      rm.className = 'btn ghost';
+      rm.textContent = 'remove';
+      rm.addEventListener('click', ()=>{ cuts.splice(idx,1); render(); });
+      li.appendChild(rm);
+      cutListEl.appendChild(li);
+    });
+
+    // stats
+    const cutTotal = mergedCuts().reduce((a,c)=>a+(c.end-c.start),0);
+    const keepTotal = Math.max(0, duration - cutTotal);
+    statOriginal.textContent = fmtShort(duration);
+    statCut.textContent = fmtShort(cutTotal);
+    statKeep.textContent = fmtShort(keepTotal);
+
+    processBtn.disabled = !supported || keepTotal <= 0.05 || duration===0;
+  }
+
+  // ---- processing: play through keep segments, capture stream ----
+  processBtn.addEventListener('click', processVideo);
+
+  function seekTo(t){
+    return new Promise(resolve=>{
+      const onSeeked = ()=>{ video.removeEventListener('seeked', onSeeked); resolve(); };
+      video.addEventListener('seeked', onSeeked);
+      video.currentTime = t;
+    });
+  }
+  function playUntil(endTime, onTick){
+    return new Promise(resolve=>{
+      video.play();
+      function step(){
+        onTick();
+        if(video.currentTime >= endTime - 0.02 || video.ended){
+          video.pause();
+          resolve();
+        } else {
+          requestAnimationFrame(step);
+        }
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  async function processVideo(){
+    const keep = keepSegments();
+    if(!keep.length) return;
+
+    processBtn.disabled = true;
+    progressWrap.classList.add('active');
+    resultPanel.classList.remove('active');
+    video.muted = true;
+
+    const totalKeep = keep.reduce((a,k)=>a+(k.end-k.start),0);
+    let elapsedBefore = 0;
+
+    let stream;
+    try{
+      stream = video.captureStream();
+    }catch(err){
+      alert('This browser could not capture the video stream. Try the latest Chrome or Edge.');
+      progressWrap.classList.remove('active');
+      processBtn.disabled = false;
+      return;
+    }
+
+    let mimeType = '';
+    const candidates = ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    for(const c of candidates){
+      if(MediaRecorder.isTypeSupported(c)){ mimeType = c; break; }
+    }
+
+    const recorder = new MediaRecorder(stream, mimeType ? {mimeType} : undefined);
+    const chunks = [];
+    recorder.ondataavailable = e=>{ if(e.data && e.data.size>0) chunks.push(e.data); };
+
+    const stopped = new Promise(resolve=>{
+      recorder.onstop = resolve;
+    });
+
+    recorder.start();
+    recorder.pause();
+
+    for(let i=0;i<keep.length;i++){
+      const seg = keep[i];
+      progressText.textContent = 'Splicing segment '+(i+1)+' of '+keep.length+'…';
+      await seekTo(seg.start);
+      recorder.resume();
+      await playUntil(seg.end, ()=>{
+        const segElapsed = Math.max(0, video.currentTime - seg.start);
+        const pct = Math.min(100, Math.round(((elapsedBefore+segElapsed)/totalKeep)*100));
+        progressFill.style.width = pct+'%';
+        progressPct.textContent = pct+'%';
+      });
+      recorder.pause();
+      elapsedBefore += (seg.end-seg.start);
+    }
+
+    recorder.stop();
+    await stopped;
+
+    video.muted = false;
+    const blob = new Blob(chunks, {type: mimeType || 'video/webm'});
+    if(resultUrl) URL.revokeObjectURL(resultUrl);
+    resultUrl = URL.createObjectURL(blob);
+    resultVideo.src = resultUrl;
+    downloadLink.href = resultUrl;
+    downloadLink.setAttribute('download', currentFileLabel+'-spliced.webm');
+
+    progressWrap.classList.remove('active');
+    progressFill.style.width = '0%';
+    processBtn.disabled = false;
+    resultPanel.classList.add('active');
+    resultPanel.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+})();
+</script>
+</body>
+</html>
